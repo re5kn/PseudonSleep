@@ -53,27 +53,37 @@ Godot 4.7（GDScript）製で、Web に書き出して遊べます。ゲーム�
 
 ## ポケモンのパラメータ取得 API
 
-`tools/pks_api.py` は、[RaenonX ポケスリ攻略ツール](https://pks.raenonx.cc/ja) の図鑑からおてつだいのパラメータを読み、JSON で返します。Python 3.9 以降だけで動きます（追加のインストールは不要）。アプリ本体からはまだ使っていません。
+`tools/pokemon_api.py` は、ポケモンのおてつだいのパラメータと、寝顔ごとの報酬（リサーチEXP・ゆめのかけら・アメ）を JSON で返します。値は手元のマスタデータ `data/pokemon_master.json` から読み、外部のサイトには接続しません。Python 3.9 以降だけで動きます（追加のインストールは不要）。アプリ本体からはまだ使っていません。
 
 ```
-python3 tools/pks_api.py get サンダース                        # 1匹分（名前か図鑑の番号）
-python3 tools/pks_api.py get サンダース --app --pattern ABC    # アプリの設定（Params.apply_dict）の形
-python3 tools/pks_api.py list                                  # 一覧
-python3 tools/pks_api.py serve --port 8000                     # HTTP API として起動
+python3 tools/pokemon_api.py get サンダース                               # 1匹分（名前か図鑑の番号）
+python3 tools/pokemon_api.py get サンダース --app --pattern ABC           # アプリの設定（Params.apply_dict）の形
+python3 tools/pokemon_api.py sleep ピカチュウ --field "ワカクサ本島 EX"     # 寝顔の報酬（--field を省くと全フィールド）
+python3 tools/pokemon_api.py list                                         # ポケモンの一覧（fields でフィールドの一覧）
+python3 tools/pokemon_api.py serve --port 8000                            # HTTP API として起動
 ```
 
 | URL（GET） | 返すもの |
 | --- | --- |
 | `/pokemon` | 全ポケモンの番号・名前・とくいなもの |
-| `/pokemon/{名前か番号}` | 基準おてつだい時間（秒）、食材確率、スキル確率、スキル天井、最大所持数、きのみ、食材枠ごとの候補と数、メインスキルなど |
-| `/pokemon/{名前か番号}/app-params?pattern=AAA` | 上の値をアプリの設定の形にしたもの。`pattern` は Lv.1・30・60 の食材の組 |
+| `/pokemon/{名前か番号}` | 基準おてつだい時間（秒）、食材確率、スキル確率、スキル天井、最大所持数、きのみ、食材枠ごとの候補と数、メインスキル、寝顔の報酬など |
+| `/pokemon/{名前か番号}/sleep-styles?field=10001` | 寝顔ごとの報酬。`field`（フィールドの名前か番号）を省くと、出現する全フィールドの分 |
+| `/pokemon/{名前か番号}/app-params?pattern=AAA` | アプリの設定の形にしたもの。`pattern` は Lv.1・30・60 の食材の組 |
+| `/fields` | フィールドの番号・名前・EX かどうか |
 
-- 確率は 0〜1 の小数。食材確率とスキル確率はサイトの推定値で、`estimate` にデータ数と確定かどうかが入る
+- 確率は 0〜1 の小数。食材確率とスキル確率は推定値で、`probability_data_count` がデータ数、`probability_settled` が確定かどうか
 - `max_carry` はその姿で捕まえたときの値、`max_carry_evolved` はいちばん下の進化段階から育てた値（進化1回につき +5）。`app-params` は後者を使う
-- スキル天井はサイトの計算式と同じ（スキル・オール得意は 142000秒 ÷ 基準おてつだい時間の切り上げ、ほかは 78回）
-- サイトに載っていない値は `null`（ミュウの食材の数、一部の新しいメインスキルの名前）
-- 見つからないときは 404、指定の誤りは 400、サイトから読めないときは 502 と `{"error": "理由"}` を返す
-- 取得した内容は `~/.cache/pks_api` に24時間キャッシュする。サイトに公式の API はなく図鑑ページを読んでいるので、ページの作りが変わると直す必要がある
+- スキル天井は計算で求める（スキル・オール得意は 142000秒 ÷ 基準おてつだい時間の切り上げ、ほかは 78回）
+- 寝顔の報酬は通常フィールドならどこでも同じで、EX フィールド（`ex` が `true`）では増える。返るのはその寝顔が出るフィールドだけ（おこう限定を含む）。イベント期間だけの寝顔は `field` が `null`
+- EX の報酬のうち実測値のないものは計算式による推定で、`estimated` が `true`。推定もできない値は `null`
+- ミュウの食材の数は分からないので `null`
+- 見つからないときは 404、指定の誤りは 400 と `{"error": "理由"}` を返す
+
+### マスタデータ
+
+`data/pokemon_master.json` を直接編集して、ポケモンの追加や値の修正をします。直したら `python3 -m unittest discover -s tests` で書きまちがいを確かめられます。寝顔の `rewards` は、報酬が同じフィールドの番号を `fields` にまとめて書きます。
+
+出典: 最初の値は 2027-01-01 に [RaenonXポケスリ攻略ツール](https://pks.raenonx.cc/ja) から取り込みました。食材確率・スキル確率・EX フィールドの報酬は、RaenonX と協力者の方々の集計・検証によるものです。値を利用・公開するときは、必ず出典を明記してください（API の応答にも `source` として入ります）。
 
 ## ロジック
 
