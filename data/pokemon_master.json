@@ -5,9 +5,9 @@
     {"id": 2, "name": "シアンの砂浜", "ex": false},
     {"id": 3, "name": "トープ洞窟", "ex": false},
     {"id": 4, "name": "ウノハナ雪原", "ex": false},
-    {"id": 5, "name": "ゴールド旧発電所", "ex": false},
-    {"id": 6, "name": "カーマイン火山", "ex": false},
-    {"id": 7, "name": "ラピスラズリ湖畔", "ex": false},
+    {"id": 5, "name": "ラピスラズリ湖畔", "ex": false},
+    {"id": 6, "name": "ゴールド旧発電所", "ex": false},
+    {"id": 7, "name": "アンバー渓谷", "ex": false},
     {"id": 10001, "name": "ワカクサ本島 EX", "ex": true},
     {"id": 10002, "name": "シアンの砂浜 EX", "ex": true}
   ],

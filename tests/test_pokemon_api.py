@@ -34,6 +34,12 @@ class MasterDataTest(unittest.TestCase):
                 values = [r[key] for r in rows]
                 self.assertEqual(len(values), len(set(values)))
 
+    def test_field_names(self):
+        self.assertEqual([(f["id"], f["name"]) for f in MASTER.fields], [
+            (1, "ワカクサ本島"), (2, "シアンの砂浜"), (3, "トープ洞窟"), (4, "ウノハナ雪原"),
+            (5, "ラピスラズリ湖畔"), (6, "ゴールド旧発電所"), (7, "アンバー渓谷"),
+            (10001, "ワカクサ本島 EX"), (10002, "シアンの砂浜 EX")])
+
     def test_pokemon(self):
         for p in RAW["pokemon"]:
             with self.subTest(p["name"]):
